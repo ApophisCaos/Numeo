@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Numeo</title>
+<style>
+@font-face{font-family:pixel;src:url(pixel.woff2)}
+:root{--fundo:#1b1b3a;--tecla:#34346b;--op:#6a4c93;--destaque:#ffd23f;--texto:#f4f4f8;--extra:#fad763;--sobre:#111}
+*{box-sizing:border-box;margin:0;border-radius:0}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;max-width:480px;margin:0 auto;
+padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+background:var(--fundo);color:var(--texto);font-family:pixel,monospace;font-size:1.1rem}
+button,input,select{font:inherit;color:var(--texto);background:var(--tecla);border:3px solid #0008;padding:6px;min-width:0}
+button{box-shadow:inset -4px -4px #0006,inset 4px 4px #fff3}
+button:active{box-shadow:inset 4px 4px #0006}
+.op,[aria-pressed=true]{background:var(--op)}
+.ig{background:var(--destaque);color:var(--fundo)}
+nav{display:flex;gap:6px;overflow-x:auto;flex:none}
+main{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+.tela{flex:1;min-height:90px;border:4px solid var(--op);display:flex;flex-direction:column;justify-content:flex-end;text-align:right;padding:10px;word-break:break-all}
+.tela b{font-size:2.4rem;color:var(--destaque);font-weight:400}
+.grade{display:grid;gap:7px;grid-template-columns:repeat(var(--col),1fr)}
+.grade button{height:clamp(40px,8.5vh,70px);font-size:1.3rem}
+.linha{display:flex;gap:6px;align-items:center}
+.linha>*{flex:1}
+input[type=color]{height:40px;padding:2px}
+/* estilo: contorno, cantos arredondados, sombra colorida */
+button,input,select{border:3px solid var(--texto);border-radius:10px;box-shadow:0 4px 0 var(--extra)}
+button:active{box-shadow:none;transform:translateY(3px)}
+.ig{color:var(--sobre)}
+#titulo{max-width:100%;align-self:flex-start;font-weight:400;font-size:1.3rem;background:var(--destaque);color:var(--sobre);border:3px solid var(--texto);border-bottom:0;border-radius:16px 16px 0 0;padding:6px 26px;margin-bottom:-10px}
+main{border:3px solid var(--texto);border-radius:0 14px 14px 14px;padding:10px;box-shadow:0 4px 0 var(--extra)}
+.tela{border:3px solid var(--texto);border-radius:12px;box-shadow:inset 0 -5px 0 var(--extra)}
+.tela b{color:var(--texto)}
+nav{position:relative;display:flex;overflow:visible;gap:0;margin-top:26px;height:64px;background:var(--op);border:3px solid var(--texto);border-radius:6px 6px 24px 24px}
+nav button{flex:1;background:none;border:0;box-shadow:none;font-size:1.3rem;z-index:2;padding:0;transition:transform .35s}
+nav button[aria-pressed=true]{background:none;color:var(--sobre);transform:translateY(-30px)}
+nav button:active{transform:none}
+nav button[aria-pressed=true]:active{transform:translateY(-30px)}
+#marca{position:absolute;top:-3px;left:0;width:calc(100%/7);height:40px;pointer-events:none;transition:transform .45s cubic-bezier(.5,0,.3,1.3)}
+#marca svg{position:absolute;left:50%;margin-left:-48px;width:96px;height:40px}
+#marca i{position:absolute;left:50%;top:-27px;margin-left:-25px;width:50px;height:50px;border-radius:50%;background:var(--destaque);border:3px solid var(--texto)}
+.pula i{animation:pula .45s}
+@keyframes pula{50%{transform:translateY(-34px) scale(.85)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{background-color:var(--fundo);background-size:cover;background-position:center;--barra:var(--op)}
+main{background-color:var(--fundo)}
+@property --x{syntax:'<percentage>';inherits:true;initial-value:7.14%}
+nav{background:none;border:0;transition:--x .45s}
+nav::before{content:'';position:absolute;inset:0;border:3px solid var(--texto);border-radius:inherit;
+background:radial-gradient(circle at var(--x) 0,var(--texto) 36px,#0000 37px) border-box,var(--barra) border-box;
+-webkit-mask:radial-gradient(circle at var(--x) 0,#0000 33px,#000 34px);mask:radial-gradient(circle at var(--x) 0,#0000 33px,#000 34px)}
+.vidro{background-image:linear-gradient(135deg,var(--destaque),var(--op),var(--extra));--barra:color-mix(in srgb,var(--op) 55%,#0000)}
+.vidro :is(main,.tela,input,select,button:not(nav button)){background-color:color-mix(in srgb,var(--fundo) 55%,#0000);color:var(--texto);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vidro :is(.op,.ig,#titulo,[aria-pressed=true]:not(nav button)){background-color:color-mix(in srgb,var(--destaque) 45%,#0000)}
+a{color:var(--texto);text-align:center;padding:8px}
+</style>
+</head>
+<body>
+<select id="titulo" aria-label="Escolher calculadora"></select>
+<main id="area"></main>
+<nav id="abas" aria-label="Calculadoras"><div id="marca"><i></i></div></nav>
+<script src="calcs.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const num=n=>Number.isFinite(n)?String(Number(n.toPrecision(12))).replace('.',','):'Erro';
+
+// Interpretador de contas (sem eval)
+function resolve(s,graus=true){
+  const t=s.match(/\d+(\.\d*)?(e[+-]?\d+)?|sin|cos|tan|log|ln|\S/g)||[];
+  let i=0,pct=false;
+  const k=graus?Math.PI/180:1;
+  const fn={sin:x=>Math.sin(x*k),cos:x=>Math.cos(x*k),tan:x=>Math.tan(x*k),log:Math.log10,ln:Math.log,'√':Math.sqrt};
+  const soma=()=>{let a=termo();while(t[i]==='+'||t[i]==='−'){const o=t[i++];let b=termo();if(pct)b*=a;a=o==='+'?a+b:a-b;}return a;};
+  const termo=()=>{let a=pot(),p=pct;while(t[i]&&!['+','−',')'].includes(t[i])){const o=t[i];if(o==='×'||o==='÷')i++;const b=pot();a=o==='÷'?a/b:a*b;p=false;}pct=p;return a;};
+  const pot=()=>{if(t[i]==='−'){i++;const v=-pot();pct=false;return v;}let a=base(),p=false;while(t[i]==='!'||t[i]==='%'){if(t[i++]==='%'){a/=100;p=true;}else a=fat(a);}if(t[i]==='^'){i++;a=a**pot();p=false;}pct=p;return a;};
+  const base=()=>{const x=t[i++];
+    if(x==='('){const v=soma();if(t[i]===')')i++;return v;}
+    if(fn[x])return fn[x](base());
+    if(x==='π')return Math.PI;
+    if(x==='e')return Math.E;
+    return /^\d/.test(x)?Number(x):NaN;};
+  const fat=n=>{if(n<0||n%1||n>170)return NaN;let r=1;while(n>1)r*=n--;return r;};
+  const r=soma();
+  return i<t.length?NaN:Number(r.toPrecision(12));
+}
+
+function teclado(cientifica){
+  let conta='',graus=true,feito=false;
+  const teclas=(cientifica?'G sin cos tan ^ log ln √ ! π e ( ) % ÷ ':'C ⌫ % ÷ ')+
+    (cientifica?'7 8 9 C × 4 5 6 ⌫ − 1 2 3 , + 0 =':'7 8 9 × 4 5 6 − 1 2 3 + 0 , =');
+  area.innerHTML=`<div class="tela"><div id="ant"></div><b id="vis">0</b></div><div class="grade" style="--col:${cientifica?5:4}"></div>`;
+  for(const x of teclas.split(' ')){
+    const b=document.createElement('button');
+    b.textContent=x==='G'?'GRAU':x;
+    if('÷×−+^'.includes(x))b.className='op';
+    if(x==='='){b.className='ig';b.style.gridColumn=cientifica?'span 4':'span 2';}
+    if(x==='0'&&cientifica)b.style.gridColumn='span 1';
+    b.onclick=()=>{
+      if(x==='G'){graus=!graus;b.textContent=graus?'GRAU':'RAD';return;}
+      if(x==='='){const r=resolve(conta.replace(/,/g,'.'),graus);$('ant').textContent=conta+' =';$('vis').textContent=num(r);conta=Number.isFinite(r)?num(r):'';feito=true;return;}
+      if(feito&&/[\dπe(√,]|sin|cos|tan|log|ln/.test(x))conta='';
+      feito=false;
+      if(x==='C')conta='';
+      else if(x==='⌫')conta=conta.replace(/(sin\(|cos\(|tan\(|log\(|ln\(|.)$/,'');
+      else conta+=/^(sin|cos|tan|log|ln|√)$/.test(x)?x+'(':x;
+      $('ant').textContent='';$('vis').textContent=conta||'0';
+    };
+    area.lastChild.append(b);
+  }
+}
+
+const campo=(id,r)=>`<label class="linha">${r}<input id="${id}" type="number" inputmode="decimal" value="0"></label>`;
+
+function tempo(){
+  const bloco=p=>campo(p+'d','Dias')+campo(p+'h','Horas')+campo(p+'m','Min');
+  area.innerHTML=bloco('a')+'<select id="sinal"><option value="1">somar</option><option value="-1">subtrair</option></select>'+bloco('b')+'<div class="tela"><b id="vis"></b></div>';
+  const min=p=>$(p+'d').value*1440+$(p+'h').value*60+Number($(p+'m').value);
+  (area.oninput=()=>{
+    const r=Math.round(min('a')+$('sinal').value*min('b')),a=Math.abs(r);
+    $('vis').textContent=`${r<0?'−':''}${Math.floor(a/1440)}d ${Math.floor(a%1440/60)}h ${a%60}min`;
+  })();
+}
+
+function datas(){
+  const hoje=new Date().toLocaleDateString('sv');
+  area.innerHTML=`<label class="linha">De<input type="date" id="d1" value="${hoje}"></label><label class="linha">Até<input type="date" id="d2" value="${hoje}"></label><div class="tela"><b id="r1"></b></div>`+campo('n','Somar dias')+'<div class="tela"><b id="r2"></b></div>';
+  (area.oninput=()=>{
+    const a=Date.parse($('d1').value),b=Date.parse($('d2').value);
+    $('r1').textContent=a&&b?Math.round((b-a)/864e5)+' dias':'—';
+    const d=new Date(a+Math.trunc($('n').value)*864e5);
+    $('r2').textContent=isNaN(d)?'—':d.toLocaleDateString('pt-BR',{timeZone:'UTC'});
+  })();
+}
+
+// TEMAS: para incluir um fixo, copie uma linha (fundo, tecla, operador, destaque, texto)
+const fixos={
+  Menu:['#ffffff','#ffffff','#bde9dc','#fa7a55','#111111','#fad763'],
+  Terminal:['#000000','#0d2b12','#14501f','#39ff6a','#b8ffc8']
+};
+const vars=['fundo','tecla','op','destaque','texto','extra'];
+let meus={},atual='Menu';
+try{meus=JSON.parse(localStorage.temas||'{}');atual=localStorage.tema||atual;}catch(e){}
+const todos=()=>({...fixos,...meus});
+function aplica(n){
+  atual=todos()[n]?n:'Menu';
+  const c=todos()[atual],raiz=document.documentElement.style;
+  vars.forEach((v,i)=>raiz.setProperty('--'+v,c[i]||c[2]));
+  const d=parseInt(c[3].slice(1),16);
+  raiz.setProperty('--sobre',(d>>16)*.3+(d>>8&255)*.59+(d&255)*.11>130?'#111':'#fff');
+  try{localStorage.tema=atual;localStorage.temas=JSON.stringify(meus);}catch(e){}
+}
+let vidro=false,foto='';
+try{vidro=localStorage.vidro==='1';foto=localStorage.foto||'';}catch(e){}
+function fundo(){
+  document.body.classList.toggle('vidro',vidro);
+  document.body.style.backgroundImage=foto?`url(${foto})`:'';
+}
+function guarda(){
+  try{localStorage.vidro=vidro?'1':'0';localStorage.foto=foto;return true;}catch(e){return false;}
+}
+function escolheFoto(arquivo){
+  if(!arquivo)return;
+  const img=new Image();
+  img.onload=()=>{
+    const k=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=img.width*k;c.height=img.height*k;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    foto=c.toDataURL('image/jpeg',.8);fundo();
+    if(!guarda())$('aviso').textContent='A foto é grande demais para ser salva.';
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror=()=>$('aviso').textContent='Não foi possível abrir essa imagem.';
+  img.src=URL.createObjectURL(arquivo);
+}
+function temas(){
+  area.innerHTML='<div id="lista" class="grade" style="--col:2"></div><button id="vd" aria-pressed="${vidro}">Efeito de vidro</button><label>Foto de fundo<input id="ft" type="file" accept="image/*" style="width:100%"></label><button id="semft">Remover foto</button><p id="aviso" role="status"></p><p>Criar tema</p><input id="nome" placeholder="Nome">'+
+    ['Fundo','Teclas','Operadores','Destaque','Texto','Sombra'].map((r,i)=>`<label class="linha">${r}<input type="color" id="c${i}" value="${todos()[atual][i]||todos()[atual][2]}"></label>`).join('')+
+    '<button id="salva" class="ig">Salvar tema</button><button id="apaga">Apagar tema atual</button><a href="https://github.com/ApophisCaos" target="_blank" rel="noopener">GitHub: ApophisCaos</a>';
+  $('vd').onclick=()=>{vidro=!vidro;guarda();fundo();temas();};
+  $('ft').onchange=e=>escolheFoto(e.target.files[0]);
+  $('semft').onclick=()=>{foto='';guarda();fundo();};
+  for(const n in todos()){
+    const b=document.createElement('button');
+    b.textContent=n;b.setAttribute('aria-pressed',n===atual);
+    b.onclick=()=>{aplica(n);temas();};
+    $('lista').append(b);
+  }
+  $('salva').onclick=()=>{const n=$('nome').value.trim();if(!n||fixos[n])return $('nome').focus();meus[n]=vars.map((_,i)=>$('c'+i).value);aplica(n);temas();};
+  $('apaga').disabled=!meus[atual];
+  $('apaga').onclick=()=>{delete meus[atual];aplica('Menu');temas();};
+}
+
+const area=$('area');
+const lista=g=>Object.fromEntries(Object.entries(CALCS[g]).map(([n,c])=>[n,()=>formulario(c)]));
+const abas=[
+  ['Contas','±',{'Básica':()=>teclado(false),'Científica':()=>teclado(true),'Gráfica':grafica,'Frações':fracoes}],
+  ['Dinheiro','$',lista('Dinheiro')],
+  ['Trabalho','⚒\uFE0E',lista('Trabalho')],
+  ['Converter','⇄',lista('Converter')],
+  ['Ciência','π',lista('Ciência')],
+  ['Dia a dia','☼\uFE0E',{...lista('Dia a dia'),'Somar tempo':tempo,'Diferença entre datas':datas}],
+  ['Configurações','⚙\uFE0E',{'Configurações':temas}]
+];
+abas.forEach(([nome,icone,itens],k)=>{
+  const b=document.createElement('button');
+  b.textContent=icone;b.setAttribute('aria-label',nome);
+  b.onclick=()=>{
+    for(const o of $('abas').querySelectorAll('button'))o.setAttribute('aria-pressed',o===b);
+    const m=$('marca');m.style.transform=`translateX(${k*100}%)`;$('abas').style.setProperty('--x',(k+.5)*100/7+'%');
+    m.classList.remove('pula');void m.offsetWidth;m.classList.add('pula');
+    const sel=$('titulo');
+    sel.replaceChildren(...Object.keys(itens).map(n=>new Option(n)));
+    (sel.onchange=()=>{area.oninput=null;itens[sel.value]();})();
+  };
+  $('abas').append(b);
+});
+aplica(atual);fundo();
+$('abas').querySelector('button').click();
+</script>
+</body>
+</html>
