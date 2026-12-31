@@ -5,56 +5,45 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Numeo</title>
 <style>
-@font-face{font-family:pixel;src:url(pixel.woff2)}
-:root{--fundo:#1b1b3a;--tecla:#34346b;--op:#6a4c93;--destaque:#ffd23f;--texto:#f4f4f8;--extra:#fad763;--sobre:#111}
-*{box-sizing:border-box;margin:0;border-radius:0}
-body{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;max-width:480px;margin:0 auto;
-padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
-background:var(--fundo);color:var(--texto);font-family:pixel,monospace;font-size:1.1rem}
-button,input,select{font:inherit;color:var(--texto);background:var(--tecla);border:3px solid #0008;padding:6px;min-width:0}
-button{box-shadow:inset -4px -4px #0006,inset 4px 4px #fff3}
-button:active{box-shadow:inset 4px 4px #0006}
-.op,[aria-pressed=true]{background:var(--op)}
-.ig{background:var(--destaque);color:var(--fundo)}
-nav{display:flex;gap:6px;overflow-x:auto;flex:none}
-main{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
-.tela{flex:1;min-height:90px;border:4px solid var(--op);display:flex;flex-direction:column;justify-content:flex-end;text-align:right;padding:10px;word-break:break-all}
-.tela b{font-size:2.4rem;color:var(--destaque);font-weight:400}
-.grade{display:grid;gap:7px;grid-template-columns:repeat(var(--col),1fr)}
-.grade button{height:clamp(40px,8.5vh,70px);font-size:1.3rem}
-.linha{display:flex;gap:6px;align-items:center}
+@font-face{font-family:Montserrat;src:url(montserrat.woff);font-weight:100 900}
+:root{--fundo:#07060f;--tecla:#15132a;--op:#7b2cbf;--destaque:#2fd9a6;--texto:#f3f1fa;--extra:#9d4edd;--sobre:#111;--linha:color-mix(in srgb,var(--texto) 11%,#0000)}
+*{box-sizing:border-box;margin:0}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:12px;max-width:480px;margin:0 auto;
+padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+background-color:var(--fundo);background-size:cover;background-position:center;color:var(--texto);
+font-family:Montserrat,system-ui,sans-serif;font-size:1rem;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:var(--texto);background:var(--tecla);border:1px solid var(--linha);border-radius:14px;padding:10px 12px;min-width:0;-webkit-tap-highlight-color:transparent}
+button{font-weight:500;transition:transform .12s,filter .12s}
+button:active{transform:scale(.95);filter:brightness(1.35)}
+button:disabled{opacity:.4}
+:focus-visible{outline:2px solid var(--destaque);outline-offset:2px}
+#titulo{align-self:flex-start;max-width:100%;background-color:transparent;border:0;padding:4px 0;font-size:1.25rem;font-weight:600}
+#titulo option{background:var(--tecla)}
+main{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding:2px}
+.tela{flex:1;min-height:100px;border:1px solid var(--linha);border-radius:22px;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;padding:18px;word-break:break-all;line-height:1.6;
+background-image:linear-gradient(140deg,color-mix(in srgb,var(--extra) 18%,#0000),#0000 45%,color-mix(in srgb,var(--destaque) 14%,#0000))}
+#ant{opacity:.6}
+.tela b{font-size:2.9rem;font-weight:300;line-height:1.25}
+.grade{display:grid;gap:10px;grid-template-columns:repeat(var(--col),minmax(0,1fr))}
+.grade button{height:clamp(42px,8.5vh,70px);font-size:1.3rem;padding:0;border-radius:18px}
+.grade button.op{color:var(--destaque);background-color:color-mix(in srgb,var(--op) 26%,var(--tecla));font-size:1.55rem;font-weight:400}
+[aria-pressed=true]{background-color:var(--op);color:#fff}
+.ig,.grade button.ig{font-size:1.7rem;background:linear-gradient(105deg,var(--op),var(--destaque));color:#fff;border:0;font-weight:600;text-shadow:0 1px 3px #0006}
+.linha{display:flex;gap:10px;align-items:center}
 .linha>*{flex:1}
-input[type=color]{height:40px;padding:2px}
-/* estilo: contorno, cantos arredondados, sombra colorida */
-button,input,select{border:3px solid var(--texto);border-radius:10px;box-shadow:0 4px 0 var(--extra)}
-button:active{box-shadow:none;transform:translateY(3px)}
-.ig{color:var(--sobre)}
-#titulo{max-width:100%;align-self:flex-start;font-weight:400;font-size:1.3rem;background:var(--destaque);color:var(--sobre);border:3px solid var(--texto);border-bottom:0;border-radius:16px 16px 0 0;padding:6px 26px;margin-bottom:-10px}
-main{border:3px solid var(--texto);border-radius:0 14px 14px 14px;padding:10px;box-shadow:0 4px 0 var(--extra)}
-.tela{border:3px solid var(--texto);border-radius:12px;box-shadow:inset 0 -5px 0 var(--extra)}
-.tela b{color:var(--texto)}
-nav{position:relative;display:flex;overflow:visible;gap:0;margin-top:26px;height:64px;background:var(--op);border:3px solid var(--texto);border-radius:6px 6px 24px 24px}
-nav button{flex:1;background:none;border:0;box-shadow:none;font-size:1.3rem;z-index:2;padding:0;transition:transform .35s}
-nav button[aria-pressed=true]{background:none;color:var(--sobre);transform:translateY(-30px)}
-nav button:active{transform:none}
-nav button[aria-pressed=true]:active{transform:translateY(-30px)}
-#marca{position:absolute;top:-3px;left:0;width:calc(100%/7);height:40px;pointer-events:none;transition:transform .45s cubic-bezier(.5,0,.3,1.3)}
-#marca svg{position:absolute;left:50%;margin-left:-48px;width:96px;height:40px}
-#marca i{position:absolute;left:50%;top:-27px;margin-left:-25px;width:50px;height:50px;border-radius:50%;background:var(--destaque);border:3px solid var(--texto)}
-.pula i{animation:pula .45s}
-@keyframes pula{50%{transform:translateY(-34px) scale(.85)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-body{background-color:var(--fundo);background-size:cover;background-position:center;--barra:var(--op)}
-main{background-color:var(--fundo)}
-@property --x{syntax:'<percentage>';inherits:true;initial-value:7.14%}
-nav{background:none;border:0;transition:--x .45s}
-nav::before{content:'';position:absolute;inset:0;border:3px solid var(--texto);border-radius:inherit;
-background:radial-gradient(circle at var(--x) 0,var(--texto) 36px,#0000 37px) border-box,var(--barra) border-box;
--webkit-mask:radial-gradient(circle at var(--x) 0,#0000 33px,#000 34px);mask:radial-gradient(circle at var(--x) 0,#0000 33px,#000 34px)}
-.vidro{background-image:linear-gradient(135deg,var(--destaque),var(--op),var(--extra));--barra:color-mix(in srgb,var(--op) 55%,#0000)}
-.vidro :is(main,.tela,input,select,button:not(nav button)){background-color:color-mix(in srgb,var(--fundo) 55%,#0000);color:var(--texto);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.vidro :is(.op,.ig,#titulo,[aria-pressed=true]:not(nav button)){background-color:color-mix(in srgb,var(--destaque) 45%,#0000)}
-a{color:var(--texto);text-align:center;padding:8px}
+input[type=color]{height:42px;padding:4px}
+nav{position:relative;display:flex;flex:none;height:58px;background:var(--tecla);border:1px solid var(--linha);border-radius:22px}
+nav button{flex:1;background:none;border:0;padding:0;font-size:1.3rem;z-index:2;opacity:.55}
+nav button[aria-pressed=true]{background:none;opacity:1}
+#marca{position:absolute;top:0;bottom:0;left:0;width:calc(100%/7);pointer-events:none;transition:transform .35s ease}
+#marca i{position:absolute;inset:6px 4px;border-radius:16px;background:linear-gradient(135deg,var(--op),color-mix(in srgb,var(--destaque) 70%,var(--op)))}
+canvas{border-radius:18px;border-color:var(--linha)!important;border-width:1px!important}
+.vidro{--barra:#0000}
+.vidro :is(.tela,input,select,nav,button:not(nav button,.ig)){background-color:color-mix(in srgb,var(--fundo) 55%,#0000);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.vidro [aria-pressed=true]:not(nav button){background-color:color-mix(in srgb,var(--op) 65%,#0000)}
+.vidro #titulo{backdrop-filter:none;-webkit-backdrop-filter:none;background:none}
+a{color:var(--destaque);text-align:center;padding:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -136,15 +125,15 @@ function datas(){
 
 // TEMAS: para incluir um fixo, copie uma linha (fundo, tecla, operador, destaque, texto)
 const fixos={
-  Menu:['#ffffff','#ffffff','#bde9dc','#fa7a55','#111111','#fad763'],
+  Numeo:['#07060f','#15132a','#7b2cbf','#2fd9a6','#f3f1fa','#9d4edd'],
   Terminal:['#000000','#0d2b12','#14501f','#39ff6a','#b8ffc8']
 };
 const vars=['fundo','tecla','op','destaque','texto','extra'];
-let meus={},atual='Menu';
+let meus={},atual='Numeo';
 try{meus=JSON.parse(localStorage.temas||'{}');atual=localStorage.tema||atual;}catch(e){}
 const todos=()=>({...fixos,...meus});
 function aplica(n){
-  atual=todos()[n]?n:'Menu';
+  atual=todos()[n]?n:'Numeo';
   const c=todos()[atual],raiz=document.documentElement.style;
   vars.forEach((v,i)=>raiz.setProperty('--'+v,c[i]||c[2]));
   const d=parseInt(c[3].slice(1),16);
@@ -175,8 +164,8 @@ function escolheFoto(arquivo){
   img.src=URL.createObjectURL(arquivo);
 }
 function temas(){
-  area.innerHTML='<div id="lista" class="grade" style="--col:2"></div><button id="vd" aria-pressed="${vidro}">Efeito de vidro</button><label>Foto de fundo<input id="ft" type="file" accept="image/*" style="width:100%"></label><button id="semft">Remover foto</button><p id="aviso" role="status"></p><p>Criar tema</p><input id="nome" placeholder="Nome">'+
-    ['Fundo','Teclas','Operadores','Destaque','Texto','Sombra'].map((r,i)=>`<label class="linha">${r}<input type="color" id="c${i}" value="${todos()[atual][i]||todos()[atual][2]}"></label>`).join('')+
+  area.innerHTML='<div id="lista" class="grade" style="--col:2"></div><button id="vd" aria-pressed="'+vidro+'">Efeito de vidro</button><label>Foto de fundo<input id="ft" type="file" accept="image/*" style="width:100%"></label><button id="semft">Remover foto</button><p id="aviso" role="status"></p><p>Criar tema</p><input id="nome" placeholder="Nome">'+
+    ['Fundo','Teclas','Operadores','Destaque','Texto','Brilho do visor'].map((r,i)=>`<label class="linha">${r}<input type="color" id="c${i}" value="${todos()[atual][i]||todos()[atual][2]}"></label>`).join('')+
     '<button id="salva" class="ig">Salvar tema</button><button id="apaga">Apagar tema atual</button><a href="https://github.com/ApophisCaos" target="_blank" rel="noopener">GitHub: ApophisCaos</a>';
   $('vd').onclick=()=>{vidro=!vidro;guarda();fundo();temas();};
   $('ft').onchange=e=>escolheFoto(e.target.files[0]);
@@ -189,7 +178,7 @@ function temas(){
   }
   $('salva').onclick=()=>{const n=$('nome').value.trim();if(!n||fixos[n])return $('nome').focus();meus[n]=vars.map((_,i)=>$('c'+i).value);aplica(n);temas();};
   $('apaga').disabled=!meus[atual];
-  $('apaga').onclick=()=>{delete meus[atual];aplica('Menu');temas();};
+  $('apaga').onclick=()=>{delete meus[atual];aplica('Numeo');temas();};
 }
 
 const area=$('area');
@@ -221,3 +210,4 @@ $('abas').querySelector('button').click();
 </script>
 </body>
 </html>
+
