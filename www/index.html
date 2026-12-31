@@ -32,24 +32,30 @@ background-image:linear-gradient(140deg,color-mix(in srgb,var(--extra) 18%,#0000
 .linha{display:flex;gap:10px;align-items:center}
 .linha>*{flex:1}
 input[type=color]{height:42px;padding:4px}
-nav{position:relative;display:flex;flex:none;height:58px;background:var(--tecla);border:1px solid var(--linha);border-radius:22px}
-nav button{flex:1;background:none;border:0;padding:0;font-size:1.3rem;z-index:2;opacity:.55}
-nav button[aria-pressed=true]{background:none;opacity:1}
-#marca{position:absolute;top:0;bottom:0;left:0;width:calc(100%/7);pointer-events:none;transition:transform .35s ease}
-#marca i{position:absolute;inset:6px 4px;border-radius:16px;background:linear-gradient(135deg,var(--op),color-mix(in srgb,var(--destaque) 70%,var(--op)))}
+header{display:flex;align-items:center;gap:12px;flex:none}
+header img{width:44px;height:44px}
+nav{position:relative;display:flex;flex:none;height:62px;margin-top:26px}
+nav svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#barra{fill:color-mix(in srgb,var(--texto) 9%,var(--tecla))}
+nav button{flex:1;background:none;border:0;padding:0;font-size:1.3rem;z-index:1;opacity:.6;transition:opacity .2s,transform .12s}
+nav button[aria-pressed=true]{background:none;opacity:0}
+#bola{position:absolute;left:0;top:-22px;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.45rem;color:#fff;pointer-events:none;z-index:2;
+background:linear-gradient(135deg,var(--op),var(--destaque));box-shadow:0 6px 16px color-mix(in srgb,var(--op) 45%,#0000);will-change:transform}
+#bola span{transition:opacity .15s}
 canvas{border-radius:18px;border-color:var(--linha)!important;border-width:1px!important}
 .vidro{--barra:#0000}
-.vidro :is(.tela,input,select,nav,button:not(nav button,.ig)){background-color:color-mix(in srgb,var(--fundo) 55%,#0000);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.vidro :is(.tela,input,select,button:not(nav button,.ig)){background-color:color-mix(in srgb,var(--fundo) 55%,#0000);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .vidro [aria-pressed=true]:not(nav button){background-color:color-mix(in srgb,var(--op) 65%,#0000)}
+.vidro #barra{fill-opacity:.65}
 .vidro #titulo{backdrop-filter:none;-webkit-backdrop-filter:none;background:none}
 a{color:var(--destaque);text-align:center;padding:8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<select id="titulo" aria-label="Escolher calculadora"></select>
+<header><img src="logo.png" alt="Numeo"><select id="titulo" aria-label="Escolher calculadora"></select></header>
 <main id="area"></main>
-<nav id="abas" aria-label="Calculadoras"><div id="marca"><i></i></div></nav>
+<nav id="abas" aria-label="Calculadoras"><svg aria-hidden="true"><path id="barra"/></svg><div id="bola" aria-hidden="true"><span></span></div></nav>
 <script src="calcs.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -183,6 +189,45 @@ function temas(){
 
 const area=$('area');
 const lista=g=>Object.fromEntries(Object.entries(CALCS[g]).map(([n,c])=>[n,()=>formulario(c)]));
+// Barra de baixo: a bolinha salta e o encaixe fecha e abre
+const nav=$('abas'),bola=$('bola'),icone=bola.firstChild,calmo=matchMedia('(prefers-reduced-motion:reduce)');
+let aba=0,pos=null,quadro=0;
+const centro=k=>(k+.5)*nav.clientWidth/7;
+function desenha(encaixes){
+  const w=nav.clientWidth,a=nav.clientHeight,r=22;
+  // topo da barra: soma a profundidade dos encaixes em cada ponto
+  let d=`M0 ${r}`;
+  for(let x=0;x<=w;x+=2){
+    let y=x<r?r-Math.sqrt(r*r-(r-x)**2):x>w-r?r-Math.sqrt(r*r-(x-w+r)**2):0;
+    for(const [c,f] of encaixes){const u=Math.abs(x-c)/50;if(u<1)y=Math.max(y,36*f*(1+Math.cos(Math.PI*u))/2);}
+    d+=`L${x} ${y.toFixed(1)}`;
+  }
+  $('barra').setAttribute('d',d+`L${w} ${r}V${a-r}Q${w} ${a} ${w-r} ${a}H${r}Q0 ${a} 0 ${a-r}Z`);
+}
+const poe=(x,y)=>bola.style.transform=`translate(${x-25}px,${y}px)`;
+function move(k,simbolo){
+  cancelAnimationFrame(quadro);aba=k;
+  const fim=centro(k),ini=pos?pos.x:fim,y0=pos?pos.y:0,de=pos?pos.encaixes:[];
+  const tempo=!pos||calmo.matches||Math.abs(fim-ini)<1?0:620;
+  let t0;
+  icone.style.opacity=tempo?0:1;
+  const passo=agora=>{
+    t0??=agora;
+    const t=tempo?Math.min(1,(agora-t0)/tempo):1;
+    const s=t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+    const x=ini+(fim-ini)*s,y=y0*(1-t)-Math.sin(Math.PI*t)*44;
+    const encaixes=de.map(([c,f])=>[c,f*Math.max(0,1-t/.35)]).filter(e=>e[1]>0);
+    const abre=Math.max(0,(t-.55)/.45);
+    encaixes.push([fim,abre*abre*(3-2*abre)]);
+    pos={x,y,encaixes};desenha(encaixes);poe(x,y);
+    if(t>.8){icone.textContent=simbolo;icone.style.opacity=1;}
+    if(t<1)quadro=requestAnimationFrame(passo);
+  };
+  if(!pos)icone.textContent=simbolo;
+  tempo?quadro=requestAnimationFrame(passo):passo(0);
+}
+addEventListener('resize',()=>{cancelAnimationFrame(quadro);pos={x:centro(aba),y:0,encaixes:[[centro(aba),1]]};desenha(pos.encaixes);poe(pos.x,0);icone.style.opacity=1;icone.textContent=abas[aba][1];});
+
 const abas=[
   ['Contas','±',{'Básica':()=>teclado(false),'Científica':()=>teclado(true),'Gráfica':grafica,'Frações':fracoes}],
   ['Dinheiro','$',lista('Dinheiro')],
@@ -197,8 +242,7 @@ abas.forEach(([nome,icone,itens],k)=>{
   b.textContent=icone;b.setAttribute('aria-label',nome);
   b.onclick=()=>{
     for(const o of $('abas').querySelectorAll('button'))o.setAttribute('aria-pressed',o===b);
-    const m=$('marca');m.style.transform=`translateX(${k*100}%)`;$('abas').style.setProperty('--x',(k+.5)*100/7+'%');
-    m.classList.remove('pula');void m.offsetWidth;m.classList.add('pula');
+    move(k,b.textContent);
     const sel=$('titulo');
     sel.replaceChildren(...Object.keys(itens).map(n=>new Option(n)));
     (sel.onchange=()=>{area.oninput=null;itens[sel.value]();})();
